@@ -53,17 +53,19 @@ _tasks:
 
   # Monorepo root is a bare workspace container; --bare skips .python-version, so pin explicitly.
   - command: >-
+      unset VIRTUAL_ENV;
       PY=$(uv python list --only-downloads | grep -E '^cpython-[0-9]+\.[0-9]+\.[0-9]+-' | head -1 | sed -E 's/^cpython-([0-9]+\.[0-9]+).*/\1/');
       uv init --bare --vcs none --python "$PY" && uv python pin "$PY"
     when: "{{ language == 'python' and repo_size == 'monorepo' }}"
 
   # Single-package repo's root is the package itself; --package gives it a src layout.
   - command: >-
+      unset VIRTUAL_ENV;
       PY=$(uv python list --only-downloads | grep -E '^cpython-[0-9]+\.[0-9]+\.[0-9]+-' | head -1 | sed -E 's/^cpython-([0-9]+\.[0-9]+).*/\1/');
       uv init --package --vcs none --python "$PY"
     when: "{{ language == 'python' and repo_size == 'single-package' }}"
 
-  - command: uv add --dev ruff deptry ty pytest
+  - command: env -u VIRTUAL_ENV uv add --dev ruff deptry ty pytest
     when: "{{ language == 'python' }}"
 
   - command: [pnpm, add, react, react-dom, "@tauri-apps/plugin-log"]
