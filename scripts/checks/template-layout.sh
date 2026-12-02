@@ -51,6 +51,14 @@ null_named="$outputs/null"
 expect_match "$null_named" Taskfile.yml '^      ARTIFACT_NAME: "null"$'
 expect_task "$null_named" build
 
+sentinel="Flint template check sentinel description"
+for name in python-single-package python-monorepo tauri-single-package tauri-monorepo null; do
+	dir="$outputs/$name"
+	expect_paths "$dir" README.md
+	expect_match "$dir" README.md "^# $name$"
+	expect_match "$dir" README.md "$sentinel"
+done
+
 tauri_mono="$outputs/tauri-monorepo"
 expect_paths "$tauri_mono" \
 	Cargo.toml \

@@ -30,6 +30,8 @@ render() {
 	local data=(
 		--data "language=$language"
 		--data "repo_size=$size"
+		--data "project_description=Flint template check sentinel description"
+		--data "github_visibility=none"
 	)
 	if [[ "$language" == tauri ]]; then
 		local app_slug="${3:-desktop}"

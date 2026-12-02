@@ -14,6 +14,20 @@ repo_size:
     Single app or package: single-package
     Monorepo: monorepo
 
+project_description:
+  type: str
+  help: What is this repo about, in one short sentence?
+  default: ""
+
+github_visibility:
+  type: str
+  help: Should a GitHub repo be created for this project?
+  choices:
+    None: none
+    Public: public
+    Private: private
+  default: none
+
 app_slug:
   type: str
   help: What should the initial app directory be called?
