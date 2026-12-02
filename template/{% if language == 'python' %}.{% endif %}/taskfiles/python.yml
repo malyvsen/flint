@@ -12,7 +12,7 @@ tasks:
       - pyproject.toml
     cmds:
       # A new package has no tests yet; pytest uses exit code 5 for that valid state.
-      - uv run --no-sync pytest || test $? -eq 5
+      - env -u VIRTUAL_ENV uv run --no-sync pytest || test $? -eq 5
 
   ruff:
     desc: Check linting and formatting
@@ -20,8 +20,8 @@ tasks:
       - "**/*.py"
       - pyproject.toml
     cmds:
-      - uv run --no-sync ruff check .
-      - uv run --no-sync ruff format --check .
+      - env -u VIRTUAL_ENV uv run --no-sync ruff check .
+      - env -u VIRTUAL_ENV uv run --no-sync ruff format --check .
 
   ty:
     desc: Check typing
@@ -29,7 +29,7 @@ tasks:
       - "**/*.py"
       - pyproject.toml
     cmds:
-      - uv run --no-sync ty check
+      - env -u VIRTUAL_ENV uv run --no-sync ty check
 
   deptry:
     desc: Check for dependency issues
@@ -38,4 +38,4 @@ tasks:
       - pyproject.toml
       - uv.lock
     cmds:
-      - uv run --no-sync deptry .
+      - env -u VIRTUAL_ENV uv run --no-sync deptry .

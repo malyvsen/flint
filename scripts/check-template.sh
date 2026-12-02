@@ -40,7 +40,7 @@ render() {
 			--data "app_identifier=app.example.$app_slug"
 		)
 	fi
-	uv run copier copy \
+	env -u VIRTUAL_ENV uv run copier copy \
 		--trust \
 		--skip-tasks \
 		--defaults \

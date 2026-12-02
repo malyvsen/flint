@@ -9,7 +9,7 @@ tasks:
     deps: [prereqs]
     cmds:
       - git config core.hooksPath scripts/git-hooks
-      - uv sync {% if repo_size == 'monorepo' %}--all-packages {% endif %}--all-groups --all-extras --locked
+      - env -u VIRTUAL_ENV uv sync {% if repo_size == 'monorepo' %}--all-packages {% endif %}--all-groups --all-extras --locked
 
   check:
     desc: Run all automated checks
@@ -29,8 +29,8 @@ tasks:
   fix:
     desc: Apply safe formatting and lint fixes
     cmds:
-      - uv run --no-sync ruff check --fix .
-      - uv run --no-sync ruff format .
+      - env -u VIRTUAL_ENV uv run --no-sync ruff check --fix .
+      - env -u VIRTUAL_ENV uv run --no-sync ruff format .
 
   prereqs:
     desc: Check that required programs are installed
