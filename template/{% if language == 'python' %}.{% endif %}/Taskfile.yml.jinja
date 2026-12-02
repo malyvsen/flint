@@ -3,6 +3,7 @@ version: "3"
 includes:
   python: taskfiles/python.yml
 {% endif %}
+# uv warns when VIRTUAL_ENV points at another project; drop it so uv targets this one.
 tasks:
   init:
     desc: Set up the development environment

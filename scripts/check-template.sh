@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# uv resolves the project from the working directory; an inherited VIRTUAL_ENV only produces warnings.
+unset VIRTUAL_ENV
+
 root="$(cd "$(dirname "$0")/.." && pwd)"
 outputs="$(mktemp -d)"
 trap 'rm -rf "$outputs"' EXIT
@@ -40,7 +43,7 @@ render() {
 			--data "app_identifier=app.example.$app_slug"
 		)
 	fi
-	env -u VIRTUAL_ENV uv run copier copy \
+	uv run copier copy \
 		--trust \
 		--skip-tasks \
 		--defaults \

@@ -51,6 +51,7 @@ app_identifier:
 _tasks:
   - command: git init -q
 
+  # Child tasks inherit flint's VIRTUAL_ENV; drop it so uv targets the new repo instead.
   # Monorepo root is a bare workspace container; --bare skips .python-version, so pin explicitly.
   - command: >-
       unset VIRTUAL_ENV;
