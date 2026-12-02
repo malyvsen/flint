@@ -5,6 +5,15 @@ root="$1"
 outputs="$2"
 source "$root/scripts/checks/helpers.sh"
 
+# Every render gets a README titled after its directory with the check description.
+sentinel="Flint template check sentinel description"
+for name in python-single-package python-monorepo tauri-single-package tauri-monorepo null; do
+	dir="$outputs/$name"
+	expect_paths "$dir" README.md
+	expect_match "$dir" README.md "^# $name$"
+	expect_match "$dir" README.md "$sentinel"
+done
+
 python_single="$outputs/python-single-package"
 expect_paths "$python_single" Taskfile.yml taskfiles/python.yml
 reject_paths "$python_single" package.json apps libs taskfiles/rust.yml
@@ -50,14 +59,6 @@ expect_task "$tauri_single" logs
 null_named="$outputs/null"
 expect_match "$null_named" Taskfile.yml '^      ARTIFACT_NAME: "null"$'
 expect_task "$null_named" build
-
-sentinel="Flint template check sentinel description"
-for name in python-single-package python-monorepo tauri-single-package tauri-monorepo null; do
-	dir="$outputs/$name"
-	expect_paths "$dir" README.md
-	expect_match "$dir" README.md "^# $name$"
-	expect_match "$dir" README.md "$sentinel"
-done
 
 tauri_mono="$outputs/tauri-monorepo"
 expect_paths "$tauri_mono" \
