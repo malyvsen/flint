@@ -173,3 +173,29 @@ _tasks:
   - command: >-
       if ! git rev-parse --verify HEAD >/dev/null 2>&1;
       then git add -A && git commit -m "chore: initialize with flint"; fi
+
+  - command:
+      - gh
+      - repo
+      - create
+      - --source
+      - .
+      - --remote
+      - origin
+      - --push
+      - --description
+      - "{{ project_description }}"
+      - "{{ '--public' if github_visibility == 'public' else '--private' }}"
+      - --disable-issues
+      - --disable-wiki
+    when: "{{ github_visibility != 'none' }}"
+
+  - command:
+      - gh
+      - repo
+      - edit
+      - --enable-issues=false
+      - --enable-wiki=false
+      - --enable-projects=false
+      - --enable-discussions=false
+    when: "{{ github_visibility != 'none' }}"

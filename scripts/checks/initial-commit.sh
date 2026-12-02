@@ -18,12 +18,58 @@ check_task() {
 		echo "copier.yml should not contain --no-verify" >&2
 		exit 1
 	fi
-	local last_command_line
-	last_command_line="$(grep -n -- '- command:' "$root/copier.yml" | tail -1 | cut -d: -f1)"
-	if ! tail -n "+$last_command_line" "$root/copier.yml" | grep -Fq "$expected"; then
-		echo "last _tasks entry should contain $expected" >&2
+	local commit_msg_line
+	commit_msg_line="$(grep -n -F "$expected" "$root/copier.yml" | head -1 | cut -d: -f1)"
+	if [[ -z "$commit_msg_line" ]]; then
+		echo "_tasks should contain $expected" >&2
 		exit 1
 	fi
+	mapfile -t task_lines < <(grep -n -- '- command:' "$root/copier.yml" | cut -d: -f1)
+	if [[ "${#task_lines[@]}" -eq 0 ]]; then
+		echo "copier.yml should contain _tasks entries" >&2
+		exit 1
+	fi
+	local commit_task_line=""
+	local line
+	for line in "${task_lines[@]}"; do
+		if [[ "$line" -le "$commit_msg_line" ]]; then
+			commit_task_line="$line"
+		fi
+	done
+	if [[ -z "$commit_task_line" ]]; then
+		echo "initial-commit task should contain $expected" >&2
+		exit 1
+	fi
+	local later=()
+	for line in "${task_lines[@]}"; do
+		if [[ "$line" -gt "$commit_task_line" ]]; then
+			later+=("$line")
+		fi
+	done
+	if [[ "${#later[@]}" -eq 0 ]]; then
+		echo "expected gh tasks after the initial-commit task" >&2
+		exit 1
+	fi
+	local total
+	total="$(wc -l <"$root/copier.yml")"
+	local i start end block
+	for ((i = 0; i < ${#later[@]}; i++)); do
+		start="${later[$i]}"
+		if ((i + 1 < ${#later[@]})); then
+			end="$((${later[$((i + 1))]} - 1))"
+		else
+			end="$total"
+		fi
+		block="$(sed -n "${start},${end}p" "$root/copier.yml")"
+		if ! grep -Eq -- '(- gh|\[gh,)' <<<"$block"; then
+			echo "every task after the initial commit should be a gh-only task" >&2
+			exit 1
+		fi
+		if ! grep -Fq -- 'github_visibility' <<<"$block"; then
+			echo "every task after the initial commit should be guarded on github_visibility" >&2
+			exit 1
+		fi
+	done
 }
 
 check_render() {
