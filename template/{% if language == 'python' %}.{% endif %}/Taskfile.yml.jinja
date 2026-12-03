@@ -26,6 +26,15 @@ tasks:
     cmds:
       - task: python:check
 {%- endif %}
+{%- if repo_size == 'monorepo' %}
+
+  new-package:
+    desc: Scaffold a new package (e.g. task new-package NAME=foo KIND=lib)
+    requires:
+      vars: [NAME, KIND]
+    cmds:
+      - bash scripts/new-package.sh {% raw %}{{.NAME}}{% endraw %} {% raw %}{{.KIND}}{% endraw %}
+{%- endif %}
 
   fix:
     desc: Apply safe formatting and lint fixes

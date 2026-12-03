@@ -89,4 +89,4 @@ Use the standard `logging` module for diagnostics rather than `print`.
 
 Use Task when possible (e.g. `task dev` instead of `cargo tauri dev`).
 
-Prefer using CLI tools over manual operation if possible, e.g. `cp` instead of manually writing to the destination file.
+{% if repo_size == 'monorepo' %}Prefer `task new-package NAME=... KIND=...` over hand-writing `Taskfile.yml` for new packages.{% else %}Prefer using CLI tools over manual operation if possible, e.g. `cp` instead of manually writing to the destination file.{% endif %}

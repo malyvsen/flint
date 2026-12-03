@@ -26,6 +26,13 @@ tasks:
       - for: { var: PROJECTS, as: PROJECT }
         cmd: task -d {% raw %}{{.PROJECT}}{% endraw %} check
 
+  new-package:
+    desc: Scaffold a new package (e.g. task new-package NAME=foo KIND=lib)
+    requires:
+      vars: [NAME, KIND]
+    cmds:
+      - bash scripts/new-package.sh {% raw %}{{.NAME}}{% endraw %} {% raw %}{{.KIND}}{% endraw %}
+
   dev:
     desc: Run the app in development mode
     cmds:
