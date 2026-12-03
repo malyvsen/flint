@@ -14,9 +14,11 @@ main() {
 	render tauri single-package
 	render tauri monorepo workbench
 	render tauri single-package desktop null
+	render python single-package python-no-llm-io "features=[]"
 
 	for check in \
 		template-layout \
+		llm-io \
 		configure-tauri \
 		tauri-version \
 		tauri-delivery \
@@ -30,15 +32,27 @@ main() {
 render() {
 	local language="$1"
 	local size="$2"
-	local output_name="${4:-$language-$size}"
+	local app_slug="desktop"
+	local output_name="$language-$size"
+	local extra_data=""
+	if [[ "$language" == tauri ]]; then
+		app_slug="${3:-desktop}"
+		output_name="${4:-$language-$size}"
+		extra_data="${5:-}"
+	else
+		output_name="${3:-$language-$size}"
+		extra_data="${4:-}"
+	fi
 	local data=(
 		--data "language=$language"
 		--data "repo_size=$size"
 		--data "project_description=Flint template check sentinel description"
 		--data "github_visibility=none"
 	)
+	if [[ -n "$extra_data" ]]; then
+		data+=(--data "$extra_data")
+	fi
 	if [[ "$language" == tauri ]]; then
-		local app_slug="${3:-desktop}"
 		data+=(
 			--data "app_slug=$app_slug"
 			--data "app_identifier=app.example.$app_slug"
