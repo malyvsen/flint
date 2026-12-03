@@ -37,7 +37,7 @@ check_python() {
 check_tauri() {
 	local workspace="$outputs/new-package-tauri"
 	copy_render "$outputs/tauri-monorepo" "$workspace"
-	prepare_app "$workspace/apps/workbench" workbench
+	prepare_tauri_app "$workspace/apps/workbench" workbench
 	fake_bin "$workspace"
 
 	PATH="$workspace/.test-bin:$PATH" task -d "$workspace" new-package NAME=sibling KIND=app
@@ -73,22 +73,6 @@ check_tauri() {
 			exit 1
 		fi
 	done
-}
-
-prepare_app() {
-	local app="$1"
-	local name="$2"
-	mkdir -p "$app/src-tauri/src"
-	cat >"$app/src-tauri/Cargo.toml" <<EOF
-[package]
-name = "$name"
-version = "0.1.0"
-edition = "2024"
-
-[lib]
-path = "src/lib.rs"
-EOF
-	printf '\n' >"$app/src-tauri/src/lib.rs"
 }
 
 fake_bin() {

@@ -5,6 +5,14 @@ root="$1"
 outputs="$2"
 source "$root/scripts/checks/helpers.sh"
 
+# The monorepo template ships its own copies for new-package; they must stay identical.
+for twin in scripts/configure-tauri.mjs scripts/tauri/logging.rs; do
+	if ! cmp -s "$root/$twin" "$outputs/tauri-monorepo/$twin"; then
+		echo "$twin should match its template twin" >&2
+		exit 1
+	fi
+done
+
 fixture="$outputs/configure-tauri/src-tauri"
 mkdir -p "$fixture/src" "$fixture/capabilities"
 cat >"$fixture/tauri.conf.json" <<'EOF'

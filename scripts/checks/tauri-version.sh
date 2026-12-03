@@ -23,17 +23,7 @@ main() {
 prepare_app() {
 	local app="$1"
 	local platform="$2"
-	mkdir -p "$app/src-tauri/src"
-	cat >"$app/src-tauri/Cargo.toml" <<'EOF'
-[package]
-name = "fixture"
-version = "0.1.0"
-edition = "2024"
-
-[lib]
-path = "src/lib.rs"
-EOF
-	printf '\n' >"$app/src-tauri/src/lib.rs"
+	prepare_tauri_app "$app"
 	if [[ "$platform" == android ]]; then
 		cat >"$app/src-tauri/tauri.conf.json" <<'EOF'
 {"bundle":{"android":{"versionCode":1}}}
@@ -49,16 +39,7 @@ EOF
 add_sibling() {
 	local workspace="$1"
 	local app="$workspace/apps/sibling"
-	mkdir -p "$app/src-tauri/src"
-	cat >"$app/src-tauri/Cargo.toml" <<'EOF'
-[package]
-name = "sibling"
-version = "9.9.9"
-
-[lib]
-path = "src/lib.rs"
-EOF
-	printf '\n' >"$app/src-tauri/src/lib.rs"
+	prepare_tauri_app "$app" sibling 9.9.9
 	sed -i.bak \
 		's#members = \[#members = ["apps/sibling/src-tauri", #' \
 		"$workspace/Cargo.toml"

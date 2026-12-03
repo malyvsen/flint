@@ -16,13 +16,15 @@ done
 
 python_single="$outputs/python-single-package"
 expect_paths "$python_single" Taskfile.yml taskfiles/python.yml
-reject_paths "$python_single" package.json apps libs taskfiles/rust.yml
+reject_paths "$python_single" package.json apps libs scripts/new-package.sh taskfiles/rust.yml
 expect_match "$python_single" Taskfile.yml '^  fix:$'
+reject_match "$python_single" Taskfile.yml 'new-package'
 
 python_mono="$outputs/python-monorepo"
-expect_paths "$python_mono" Taskfile.yml apps/.gitkeep libs/.gitkeep taskfiles/python.yml
+expect_paths "$python_mono" Taskfile.yml apps/.gitkeep libs/.gitkeep scripts/new-package.sh taskfiles/python.yml
 reject_paths "$python_mono" package.json pnpm-workspace.yaml taskfiles/rust.yml
 expect_match "$python_mono" Taskfile.yml '^  fix:$'
+expect_match "$python_mono" Taskfile.yml '^  new-package:$'
 
 tauri_single="$outputs/tauri-single-package"
 expect_paths "$tauri_single" \
@@ -41,6 +43,8 @@ reject_paths "$tauri_single" \
 	apps \
 	libs \
 	pnpm-workspace.yaml \
+	scripts/configure-tauri.mjs \
+	scripts/new-package.sh \
 	scripts/workspace-projects.mjs \
 	taskfiles/python.yml
 generated_package_fields='"(packageManager|version|dependencies|devDependencies)"'
@@ -51,6 +55,7 @@ expect_match "$tauri_single" src/main.tsx 'initLogging\(\)'
 expect_match "$tauri_single" biome.json 'schemas/latest/schema.json'
 expect_match "$tauri_single" taskfiles/tauri.yml 'logs\.mjs'
 expect_match "$tauri_single" Taskfile.yml 'APP_IDENTIFIER:'
+reject_match "$tauri_single" Taskfile.yml 'new-package'
 expect_task "$tauri_single" build
 expect_task "$tauri_single" bump
 expect_task "$tauri_single" deploy
@@ -73,7 +78,10 @@ expect_paths "$tauri_mono" \
 	scripts/tauri/build.mjs \
 	scripts/tauri/bump.mjs \
 	scripts/tauri/install-macos.mjs \
+	scripts/tauri/logging.rs \
 	scripts/tauri/logs.mjs \
+	scripts/configure-tauri.mjs \
+	scripts/new-package.sh \
 	scripts/workspace-projects.mjs \
 	taskfiles/tauri.yml
 reject_paths "$tauri_mono" apps/desktop libs src taskfiles/python.yml
@@ -84,6 +92,7 @@ expect_match "$tauri_mono" apps/workbench/src/main.tsx 'from "\./logger"'
 expect_match "$tauri_mono" apps/workbench/src/main.tsx 'initLogging\(\)'
 expect_match "$tauri_mono" pnpm-workspace.yaml '^catalog: \{\}$'
 expect_match "$tauri_mono" Taskfile.yml '^  DEFAULT_PROJECT: apps/workbench$'
+expect_match "$tauri_mono" Taskfile.yml '^  new-package:$'
 expect_match "$tauri_mono" apps/workbench/Taskfile.yml 'APP_IDENTIFIER:'
 expect_task "$tauri_mono" build
 expect_task "$tauri_mono" deploy

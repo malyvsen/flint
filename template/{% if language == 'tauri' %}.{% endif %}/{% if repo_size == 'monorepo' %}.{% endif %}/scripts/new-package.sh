@@ -33,7 +33,7 @@ if [[ -e "$root/$dir" ]]; then
 	exit 1
 fi
 
-scope="$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')).name)" "$root/package.json")"
+scope="$(node -e 'process.stdout.write(require(process.argv[1]).name)' "$root/package.json")"
 
 if [[ "$parent" == "packages" ]]; then
 	mkdir -p "$root/$dir"

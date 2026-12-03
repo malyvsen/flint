@@ -71,3 +71,20 @@ cargo_metadata_field() {
 	cargo metadata --format-version 1 --locked --no-deps --manifest-path "$manifest" |
 		node -e "let input = ''; process.stdin.on('data', chunk => input += chunk).on('end', () => process.stdout.write(JSON.parse(input)[process.argv[1]]))" "$field"
 }
+
+prepare_tauri_app() {
+	local app="$1"
+	local name="${2:-fixture}"
+	local version="${3:-0.1.0}"
+	mkdir -p "$app/src-tauri/src"
+	cat >"$app/src-tauri/Cargo.toml" <<EOF
+[package]
+name = "$name"
+version = "$version"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+EOF
+	printf '\n' >"$app/src-tauri/src/lib.rs"
+}

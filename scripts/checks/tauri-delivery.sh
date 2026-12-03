@@ -8,32 +8,18 @@ source "$root/scripts/checks/helpers.sh"
 main() {
 	local single="$outputs/delivery-single"
 	copy_render "$outputs/tauri-single-package" "$single"
-	prepare_app "$single"
+	prepare_tauri_app "$single"
+	cargo generate-lockfile --manifest-path "$single/src-tauri/Cargo.toml" >/dev/null
 	check_build "$single" "$single" tauri-single-package
 
 	local mono="$outputs/delivery-monorepo"
 	copy_render "$outputs/tauri-monorepo" "$mono"
-	prepare_app "$mono/apps/workbench"
+	prepare_tauri_app "$mono/apps/workbench"
+	cargo generate-lockfile --manifest-path "$mono/apps/workbench/src-tauri/Cargo.toml" >/dev/null
 	CARGO_TARGET_DIR="$mono/custom-target" \
 		check_build "$mono" "$mono/apps/workbench" workbench
 
 	check_installer "$outputs/tauri-single-package/scripts/tauri/install-macos.mjs"
-}
-
-prepare_app() {
-	local app="$1"
-	mkdir -p "$app/src-tauri/src"
-	cat >"$app/src-tauri/Cargo.toml" <<'EOF'
-[package]
-name = "fixture"
-version = "0.1.0"
-edition = "2024"
-
-[lib]
-path = "src/lib.rs"
-EOF
-	printf '\n' >"$app/src-tauri/src/lib.rs"
-	cargo generate-lockfile --manifest-path "$app/src-tauri/Cargo.toml" >/dev/null
 }
 
 check_build() {
