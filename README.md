@@ -6,7 +6,7 @@ A [Copier](https://copier.readthedocs.io/) template for bootstrapping new reposi
 
 To create a new repository using `flint`, run `task new -- /path/to/new-repo`.
 
-Flint asks for an application stack and repository size. Python repositories use `uv`. Tauri repositories use React, TypeScript, Rust, and pnpm; a single app lives at the repository root, while a monorepo places its initial app under `apps/`.
+Flint asks for an application stack, repository size, and optional features. Python repositories use `uv`. Tauri repositories use React, TypeScript, Rust, and pnpm; a single app lives at the repository root, while a monorepo places its initial app under `apps/`.
 
 ## Development
 

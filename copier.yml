@@ -14,6 +14,14 @@ repo_size:
     Single app or package: single-package
     Monorepo: monorepo
 
+features:
+  type: str
+  help: Which optional features should this repo include?
+  multiselect: true
+  choices:
+    LLM I/O guidance: llm-io
+  default: ["llm-io"]
+
 project_description:
   type: str
   help: What is this repo about, in one short sentence?
