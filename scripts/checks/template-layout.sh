@@ -7,7 +7,7 @@ source "$root/scripts/checks/helpers.sh"
 
 # Every render gets a README titled after its directory with the check description.
 sentinel="Flint template check sentinel description"
-for name in python-single-package python-monorepo tauri-single-package tauri-monorepo null; do
+for name in python-single-package python-monorepo tauri-single-package tauri-monorepo null python-no-llm-io; do
 	dir="$outputs/$name"
 	expect_paths "$dir" README.md
 	expect_match "$dir" README.md "^# $name$"

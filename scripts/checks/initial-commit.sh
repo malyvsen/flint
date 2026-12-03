@@ -8,7 +8,7 @@ expected="chore: initialize with flint"
 
 main() {
 	check_task
-	for name in python-single-package python-monorepo tauri-single-package tauri-monorepo null; do
+	for name in python-single-package python-monorepo tauri-single-package tauri-monorepo null python-no-llm-io; do
 		check_render "$outputs/$name"
 	done
 }

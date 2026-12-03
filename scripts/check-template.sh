@@ -9,12 +9,12 @@ outputs="$(mktemp -d)"
 trap 'rm -rf "$outputs"' EXIT
 
 main() {
-	render python single-package
-	render python monorepo
-	render tauri single-package
-	render tauri monorepo workbench
-	render tauri single-package desktop null
-	render python single-package python-no-llm-io "features=[]"
+	render python-single-package language=python repo_size=single-package
+	render python-monorepo language=python repo_size=monorepo
+	render tauri-single-package language=tauri repo_size=single-package app_slug=desktop
+	render tauri-monorepo language=tauri repo_size=monorepo app_slug=workbench
+	render null language=tauri repo_size=single-package app_slug=desktop
+	render python-no-llm-io language=python repo_size=single-package features=[]
 
 	for check in \
 		template-layout \
@@ -30,33 +30,22 @@ main() {
 }
 
 render() {
-	local language="$1"
-	local size="$2"
-	local app_slug="desktop"
-	local output_name="$language-$size"
-	local extra_data=""
-	if [[ "$language" == tauri ]]; then
-		app_slug="${3:-desktop}"
-		output_name="${4:-$language-$size}"
-		extra_data="${5:-}"
-	else
-		output_name="${3:-$language-$size}"
-		extra_data="${4:-}"
-	fi
+	local output_name="$1"
+	shift
 	local data=(
-		--data "language=$language"
-		--data "repo_size=$size"
 		--data "project_description=Flint template check sentinel description"
 		--data "github_visibility=none"
 	)
-	if [[ -n "$extra_data" ]]; then
-		data+=(--data "$extra_data")
-	fi
-	if [[ "$language" == tauri ]]; then
-		data+=(
-			--data "app_slug=$app_slug"
-			--data "app_identifier=app.example.$app_slug"
-		)
+	local app_slug=""
+	local pair
+	for pair in "$@"; do
+		data+=(--data "$pair")
+		case "$pair" in
+			app_slug=*) app_slug="${pair#app_slug=}" ;;
+		esac
+	done
+	if [[ -n "$app_slug" ]]; then
+		data+=(--data "app_identifier=app.example.$app_slug")
 	fi
 	uv run copier copy \
 		--trust \
