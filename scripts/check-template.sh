@@ -21,7 +21,8 @@ main() {
 		tauri-version \
 		tauri-delivery \
 		initial-commit \
-		workspace-tasks; do
+		workspace-tasks \
+		new-package; do
 		bash "$root/scripts/checks/$check.sh" "$root" "$outputs"
 	done
 }
