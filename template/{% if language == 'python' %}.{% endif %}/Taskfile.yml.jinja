@@ -18,7 +18,7 @@ tasks:
 {%- if repo_size == 'monorepo' %}
     vars:
       PROJECTS:
-        sh: find . -mindepth 2 -name Taskfile.yml -exec dirname {} \;
+        sh: for parent in apps libs; do [ -d "$parent" ] || continue; for dir in "$parent"/*/; do [ -f "$dir/Taskfile.yml" ] && printf '%s\n' "${dir%/}"; done; done
     cmds:
       - for: { var: PROJECTS, as: PROJECT }
         cmd: task -d {% raw %}{{.PROJECT}}{% endraw %} check

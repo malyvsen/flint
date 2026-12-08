@@ -24,7 +24,8 @@ main() {
 		tauri-delivery \
 		initial-commit \
 		workspace-tasks \
-		new-package; do
+		new-package \
+		python-projects; do
 		bash "$root/scripts/checks/$check.sh" "$root" "$outputs"
 	done
 }
