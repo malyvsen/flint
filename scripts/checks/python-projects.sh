@@ -6,12 +6,14 @@ outputs="$2"
 source "$root/scripts/checks/helpers.sh"
 
 main() {
-	mono="$outputs/python-monorepo"
-	reject_match "$mono" Taskfile.yml 'find \.'
-	expect_match "$mono" Taskfile.yml 'for parent in apps libs'
+	monorepo="$outputs/python-monorepo"
+	expect_paths "$monorepo" scripts/workspace-projects.sh
+	reject_match "$monorepo" Taskfile.yml 'find \.'
+	reject_match "$monorepo" scripts/workspace-projects.sh 'find \.'
+	expect_match "$monorepo" Taskfile.yml 'scripts/workspace-projects\.sh'
 
 	local workspace="$outputs/python-projects"
-	copy_render "$mono" "$workspace"
+	copy_render "$monorepo" "$workspace"
 	mkdir -p "$workspace/apps/checkout" "$workspace/libs/basket"
 	stub_member "$workspace/apps/checkout"
 	stub_member "$workspace/libs/basket"
@@ -29,10 +31,8 @@ main() {
 	stub_member "$workspace/.venv/sneaky"
 	stub_member "$workspace/apps/checkout/nested"
 
-	local discovery
-	discovery="$(sed -n 's/^[[:space:]]*sh: //p' "$workspace/Taskfile.yml")"
 	local projects
-	projects="$(cd "$workspace" && eval "$discovery" | sort)"
+	projects="$(cd "$workspace" && bash scripts/workspace-projects.sh | sort)"
 	if [[ "$projects" != "$(printf 'apps/checkout\nlibs/basket')" ]]; then
 		echo "discovery should list only real members, got: $projects" >&2
 		exit 1
@@ -40,7 +40,7 @@ main() {
 
 	# A missing member parent must not fail discovery.
 	rm -rf "$workspace/libs"
-	projects="$(cd "$workspace" && eval "$discovery" | sort)"
+	projects="$(cd "$workspace" && bash scripts/workspace-projects.sh | sort)"
 	if [[ "$projects" != "apps/checkout" ]]; then
 		echo "discovery should tolerate a missing parent, got: $projects" >&2
 		exit 1

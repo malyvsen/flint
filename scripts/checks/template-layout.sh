@@ -21,7 +21,7 @@ expect_match "$python_single" Taskfile.yml '^  fix:$'
 reject_match "$python_single" Taskfile.yml 'new-package'
 
 python_mono="$outputs/python-monorepo"
-expect_paths "$python_mono" Taskfile.yml apps/.gitkeep libs/.gitkeep scripts/new-package.sh taskfiles/python.yml
+expect_paths "$python_mono" Taskfile.yml apps/.gitkeep libs/.gitkeep scripts/new-package.sh scripts/workspace-projects.sh taskfiles/python.yml
 reject_paths "$python_mono" package.json pnpm-workspace.yaml taskfiles/rust.yml
 expect_match "$python_mono" Taskfile.yml '^  fix:$'
 expect_match "$python_mono" Taskfile.yml '^  new-package:$'
