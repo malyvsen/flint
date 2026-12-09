@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+{# Single source for both stacks; only the program list diverges per language. #}
+programs=({% if language == 'python' %}task uv{% else %}task pnpm node cargo{% endif %})
+missing=()
+for prog in "${programs[@]}"; do
+  command -v "$prog" >/dev/null || missing+=("$prog")
+done
+
+if [ {% raw %}${#missing[@]} {% endraw %}-gt 0 ]; then
+  echo "Missing: ${missing[*]}" >&2
+  exit 1
+fi
