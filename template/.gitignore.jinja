@@ -1,0 +1,15 @@
+.DS_Store
+.env
+.task/
+{% if language == 'python' -%}
+__pycache__/
+.ruff_cache/
+.venv/
+*.py[codz]
+{%- else -%}
+node_modules/
+dist/
+release/
+target/
+*.tsbuildinfo
+{%- endif %}
