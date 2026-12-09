@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Tauri discovery stays node (see python-projects.sh for the mirror rationale):
+# filtering to projects that define the requested task needs
+# `task --list-all --json` plus JSON parsing, with no bash equivalent short of
+# adding jq or node to python repos. Sorted output, broken-child rejection,
+# and missing-parent tolerance below are the contract both runtimes honor.
 root="$1"
 outputs="$2"
 source "$root/scripts/checks/helpers.sh"
@@ -27,6 +32,7 @@ main() {
 	TRACE="$trace" PATH="$fake_bin:$PATH" task -d "$workspace" deploy
 	check_trace "$workspace" "$trace"
 	check_broken_project "$workspace"
+	check_missing_parent "$workspace"
 }
 
 add_projects() {
@@ -101,6 +107,17 @@ check_broken_project() {
 	printf 'not valid Task YAML\n' >"$workspace/packages/broken/Taskfile.yml"
 	if (cd "$workspace" && node scripts/workspace-projects.mjs build >/dev/null 2>&1); then
 		echo "workspace discovery should reject a broken child Taskfile" >&2
+		exit 1
+	fi
+}
+
+check_missing_parent() {
+	local workspace="$1"
+	rm -rf "$workspace/packages"
+	local build_projects
+	build_projects="$(cd "$workspace" && node scripts/workspace-projects.mjs build)"
+	if [[ "$build_projects" != $'apps/build-only\napps/workbench' ]]; then
+		echo "build discovery should tolerate a missing parent, got: $build_projects" >&2
 		exit 1
 	fi
 }

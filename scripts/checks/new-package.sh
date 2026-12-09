@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Contract check for the two new-package.sh bodies, which stay separate on
+# purpose (python body is uv-init plus a tiny Taskfile; tauri body clones a
+# sibling app and rewires Cargo/pnpm identifiers). Both must agree on the
+# shared header: `new-package.sh <name> <app|lib>` usage and the lowercase-name
+# rule mirroring the copier.yml app_slug validator. Rejection cases below lock
+# that header; happy paths above lock each body.
 root="$1"
 outputs="$2"
 source "$root/scripts/checks/helpers.sh"
@@ -32,6 +38,8 @@ check_python() {
 			exit 1
 		fi
 	done
+
+	check_shared_header "$workspace"
 }
 
 check_tauri() {
@@ -73,6 +81,33 @@ check_tauri() {
 			exit 1
 		fi
 	done
+
+	check_shared_header "$workspace"
+}
+
+# Both new-package.sh variants share only their arg-validation header: the
+# `new-package.sh <name> <app|lib>` usage and the lowercase-name rule. These
+# rejections must stay identical even as the scaffolding bodies diverge.
+check_shared_header() {
+	local workspace="$1"
+	expect_rejection "$workspace" 'lowercase letters, digits, or dashes' 'Bad_Name' lib
+	expect_rejection "$workspace" 'usage: new-package.sh' goodname service
+	expect_rejection "$workspace" 'usage: new-package.sh' onlyone
+}
+
+expect_rejection() {
+	local workspace="$1"
+	local pattern="$2"
+	shift 2
+	local output
+	if output="$(cd "$workspace" && bash scripts/new-package.sh "$@" 2>&1)"; then
+		echo "$workspace should reject: new-package.sh $*" >&2
+		exit 1
+	fi
+	if ! grep -Fq "$pattern" <<<"$output"; then
+		echo "$workspace rejection should mention $pattern, got: $output" >&2
+		exit 1
+	fi
 }
 
 fake_bin() {
