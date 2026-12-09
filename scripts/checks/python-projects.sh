@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Python discovery stays bash: python repos only guarantee task + uv (see the
-# shared check-prereqs), so node and jq are unavailable. The tauri
-# workspace-projects.mjs stays node for the inverse reason: its task-existence
-# filtering needs `task --list-all --json` plus JSON parsing.
+# Python discovery stays bash: python repos only guarantee task + uv, so node
+# and jq are unavailable for JSON parsing.
 root="$1"
 outputs="$2"
 source "$root/scripts/checks/helpers.sh"

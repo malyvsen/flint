@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Tauri discovery stays node (see python-projects.sh for the mirror rationale):
-# filtering to projects that define the requested task needs
-# `task --list-all --json` plus JSON parsing, with no bash equivalent short of
-# adding jq or node to python repos. Sorted output, broken-child rejection,
-# and missing-parent tolerance below are the contract both runtimes honor.
+# Tauri discovery stays node: filtering to projects that define the requested
+# task needs `task --list-all --json` plus JSON parsing, which has no bash
+# equivalent. Sorted output, broken-child rejection, and missing-parent
+# tolerance below are the contract both runtimes honor.
 root="$1"
 outputs="$2"
 source "$root/scripts/checks/helpers.sh"

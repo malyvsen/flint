@@ -1,10 +1,7 @@
-# Sharing boundaries: template/scripts/check-prereqs.sh.jinja and
-# template/.gitignore.jinja are the only cross-language shared sources
-# (per-language sections via conditionals). workspace-projects (bash vs node)
-# and new-package.sh (python uv-init body vs tauri clone-sibling body) stay
-# separate: only their arg-validation headers agree, and generated repos must
-# stay self-contained. scripts/checks/ locks the contracts the separate
-# copies must honor instead of sharing their source.
+# Only check-prereqs.sh and .gitignore are shared across languages (via
+# conditionals in template/scripts/check-prereqs.sh.jinja and
+# template/.gitignore.jinja). workspace-projects and new-package.sh stay
+# separate per language; scripts/checks/ locks the contracts they must honor.
 _subdirectory: template
 
 language:

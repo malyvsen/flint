@@ -85,9 +85,8 @@ check_tauri() {
 	check_shared_header "$workspace"
 }
 
-# Both new-package.sh variants share only their arg-validation header: the
-# `new-package.sh <name> <app|lib>` usage and the lowercase-name rule. These
-# rejections must stay identical even as the scaffolding bodies diverge.
+# Both variants share only their arg-validation header; these rejections must
+# stay identical even as the scaffolding bodies diverge.
 check_shared_header() {
 	local workspace="$1"
 	expect_rejection "$workspace" 'lowercase letters, digits, or dashes' 'Bad_Name' lib
