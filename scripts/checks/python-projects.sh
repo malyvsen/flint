@@ -47,6 +47,15 @@ main() {
 		echo "discovery should tolerate a missing parent, got: $projects" >&2
 		exit 1
 	fi
+
+	# A trailing member without a Taskfile must not fail discovery either:
+	# glob order makes it the loop's last command, so `&&` would leak its status.
+	rm "$workspace/apps/checkout/Taskfile.yml"
+	projects="$(cd "$workspace" && bash scripts/workspace-projects.sh)"
+	if [[ "$projects" != "" ]]; then
+		echo "discovery should skip members without a Taskfile, got: $projects" >&2
+		exit 1
+	fi
 }
 
 stub_member() {

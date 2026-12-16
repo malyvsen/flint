@@ -5,6 +5,8 @@ set -euo pipefail
 unset VIRTUAL_ENV
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=checks/helpers.sh
+source "$root/scripts/checks/helpers.sh"
 outputs="$(mktemp -d)"
 trap 'rm -rf "$outputs"' EXIT
 
@@ -26,7 +28,7 @@ main() {
 		workspace-tasks \
 		new-package \
 		python-projects \
-		descriptions; do
+		render; do
 		bash "$root/scripts/checks/$check.sh" "$root" "$outputs"
 	done
 }
@@ -35,7 +37,7 @@ render() {
 	local output_name="$1"
 	shift
 	local data=(
-		--data "project_description=Flint template check sentinel description"
+		--data "project_description=$sentinel_description"
 		--data "github_visibility=none"
 	)
 	local app_slug=""

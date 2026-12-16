@@ -73,11 +73,11 @@ pub fn run() {
 EOF
 printf 'fn main() { app_lib::run() }\n' >"$fixture/src/main.rs"
 
-node "$root/scripts/configure-tauri.mjs" "$fixture" app.example.fixture fixture "Flint template check sentinel description"
+node "$root/scripts/configure-tauri.mjs" "$fixture" app.example.fixture fixture "$sentinel_description"
 expect_match "$outputs/configure-tauri" src-tauri/Cargo.toml '^name = "fixture"$'
 expect_match "$outputs/configure-tauri" src-tauri/Cargo.toml '^name = "fixture_lib"$'
 expect_match "$outputs/configure-tauri" src-tauri/Cargo.toml '^edition = "2024"$'
-expect_match "$outputs/configure-tauri" src-tauri/Cargo.toml '^description = "Flint template check sentinel description"$'
+expect_match "$outputs/configure-tauri" src-tauri/Cargo.toml '^description = "'"$sentinel_description"'"$'
 reject_match "$outputs/configure-tauri" src-tauri/Cargo.toml 'A Tauri App'
 reject_match "$outputs/configure-tauri" src-tauri/Cargo.toml '^authors = '
 reject_match "$outputs/configure-tauri" src-tauri/Cargo.toml '^license = '

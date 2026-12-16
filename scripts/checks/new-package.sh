@@ -6,7 +6,9 @@ set -euo pipefail
 # sibling app and rewires Cargo/pnpm identifiers). Both must agree on the
 # shared header: `new-package.sh <name> <app|lib>` usage and the lowercase-name
 # rule mirroring the copier.yml app_slug validator. Rejection cases below lock
-# that header; happy paths above lock each body.
+# that header; happy paths lock each body. Members scaffolded later never got
+# a project_description prompt, so their description stays empty and no
+# uv/tauri placeholder may appear instead.
 root="$1"
 outputs="$2"
 source "$root/scripts/checks/helpers.sh"
@@ -28,6 +30,8 @@ check_python() {
 		expect_match "$workspace/$project" Taskfile.yml '^  python: \.\./\.\./taskfiles/python\.yml$'
 		expect_match "$workspace/$project" Taskfile.yml 'task: python:check'
 		reject_match "$workspace/$project" Taskfile.yml 'base'
+		expect_match "$workspace/$project" pyproject.toml '^description = ""$'
+		expect_no_description_placeholders "$workspace/$project" pyproject.toml
 	done
 
 	local tree
@@ -46,7 +50,7 @@ check_tauri() {
 	local workspace="$outputs/new-package-tauri"
 	copy_render "$outputs/tauri-monorepo" "$workspace"
 	prepare_tauri_app "$workspace/apps/workbench" workbench
-	fake_bin "$workspace"
+	fake_tauri_bin "$workspace"
 
 	PATH="$workspace/.test-bin:$PATH" task -d "$workspace" new-package NAME=sibling KIND=app
 	PATH="$workspace/.test-bin:$PATH" task -d "$workspace" new-package NAME=helpers KIND=lib
@@ -57,6 +61,8 @@ check_tauri() {
 	expect_match "$workspace/apps/sibling" Taskfile.yml 'ARTIFACT_NAME: "sibling"'
 	expect_match "$workspace/apps/sibling" Taskfile.yml 'APP_IDENTIFIER: "app\.new-package-tauri\.sibling"'
 	reject_match "$workspace/apps/sibling" Taskfile.yml 'base'
+	expect_match "$workspace/apps/sibling" src-tauri/Cargo.toml '^description = ""$'
+	expect_no_description_placeholders "$workspace/apps/sibling" src-tauri/Cargo.toml
 
 	expect_match "$workspace/packages/helpers" Taskfile.yml '^  ts: \.\./\.\./taskfiles/typescript\.yml$'
 	expect_match "$workspace/packages/helpers" Taskfile.yml 'task: ts:check'
@@ -107,64 +113,6 @@ expect_rejection() {
 		echo "$workspace rejection should mention $pattern, got: $output" >&2
 		exit 1
 	fi
-}
-
-fake_bin() {
-	local workspace="$1"
-	local bin="$workspace/.test-bin"
-	mkdir -p "$bin"
-	cat >"$bin/pnpm" <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-if [[ "${1:-}" == "add" ]]; then exit 0; fi
-if [[ "${1:-}" == "exec" && "${2:-}" == "tauri" ]]; then
-	mkdir -p src-tauri/src src-tauri/capabilities
-	cat >src-tauri/tauri.conf.json <<'JSON'
-{
-	"identifier": "com.tauri.dev",
-	"version": "0.1.0",
-	"bundle": {}
-}
-JSON
-	cat >src-tauri/Cargo.toml <<'TOML'
-[package]
-name = "app"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.90"
-
-[lib]
-name = "app_lib"
-
-[dependencies]
-log = "0.4"
-tauri-plugin-log = "2"
-TOML
-	cat >src-tauri/capabilities/default.json <<'JSON'
-{
-  "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "default",
-  "description": "enables the default permissions",
-  "windows": ["main"],
-  "permissions": ["core:default"]
-}
-JSON
-	printf '#[cfg_attr(mobile, tauri::mobile_entry_point)]\npub fn run() {}\n' >src-tauri/src/lib.rs
-	printf 'fn main() { app_lib::run() }\n' >src-tauri/src/main.rs
-	exit 0
-fi
-exit 0
-EOF
-	chmod +x "$bin/pnpm"
-	local real_cargo
-	real_cargo="$(command -v cargo)"
-	cat >"$bin/cargo" <<EOF
-#!/usr/bin/env bash
-set -euo pipefail
-if [[ "\${1:-}" == "metadata" ]]; then exec "$real_cargo" "\$@"; fi
-exit 0
-EOF
-	chmod +x "$bin/cargo"
 }
 
 cargo_metadata_members() {

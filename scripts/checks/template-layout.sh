@@ -16,13 +16,12 @@ check_shared_sources() {
 	reject_match "$directory" .gitignore "$absent"
 }
 
-# Every render gets a README titled after its directory with the check description.
-sentinel="Flint template check sentinel description"
+# Every render gets a README titled after its directory with the entered description.
 for name in python-single-package python-monorepo tauri-single-package tauri-monorepo null python-no-llm-io; do
 	dir="$outputs/$name"
 	expect_paths "$dir" README.md
 	expect_match "$dir" README.md "^# $name$"
-	expect_match "$dir" README.md "$sentinel"
+	expect_match "$dir" README.md "$sentinel_description"
 done
 
 python_single="$outputs/python-single-package"
