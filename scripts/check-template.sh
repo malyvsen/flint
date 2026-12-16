@@ -25,7 +25,8 @@ main() {
 		initial-commit \
 		workspace-tasks \
 		new-package \
-		python-projects; do
+		python-projects \
+		descriptions; do
 		bash "$root/scripts/checks/$check.sh" "$root" "$outputs"
 	done
 }

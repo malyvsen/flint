@@ -7,6 +7,8 @@ set -euo pipefail
 for parent in apps libs; do
 	[[ -d "$parent" ]] || continue
 	for dir in "$parent"/*/; do
-		[[ -f "$dir/Taskfile.yml" ]] && printf '%s\n' "${dir%/}"
+		if [[ -f "$dir/Taskfile.yml" ]]; then
+			printf '%s\n' "${dir%/}"
+		fi
 	done
 done

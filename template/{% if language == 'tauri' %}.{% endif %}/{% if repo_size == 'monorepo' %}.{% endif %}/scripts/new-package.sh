@@ -102,7 +102,7 @@ pnpm --filter "@$scope/$name" add --save-dev --save-catalog \
 	--dev-url http://localhost:1420 \
 	--before-dev-command "pnpm dev" \
 	--before-build-command "pnpm build")
-node "$root/scripts/configure-tauri.mjs" "$root/$dir/src-tauri" "$identifier" "$name"
+node "$root/scripts/configure-tauri.mjs" "$root/$dir/src-tauri" "$identifier" "$name" ""
 
 grep -q "apps/$name/src-tauri" "$root/Cargo.toml" \
 	|| sed -i.bak "s#members = \[#members = [\"apps/$name/src-tauri\", #" "$root/Cargo.toml"

@@ -1,13 +1,15 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const [tauriDir, identifier, packageName] = process.argv.slice(2);
+const [tauriDir, identifier, packageName, description = ""] = process.argv.slice(2);
 if (tauriDir === undefined || identifier === undefined || packageName === undefined) {
-	throw new Error("usage: configure-tauri.mjs <tauri-dir> <identifier> <package-name>");
+	throw new Error(
+		"usage: configure-tauri.mjs <tauri-dir> <identifier> <package-name> [description]",
+	);
 }
 
 configureTauri(join(tauriDir, "tauri.conf.json"), identifier);
-configureCargo(join(tauriDir, "Cargo.toml"), packageName);
+configureCargo(join(tauriDir, "Cargo.toml"), packageName, description);
 configureMain(join(tauriDir, "src/main.rs"), packageName);
 configureLogging(tauriDir, packageName);
 configureLib(join(tauriDir, "src/lib.rs"));
@@ -20,7 +22,7 @@ function configureTauri(path, identifier) {
 	writeFileSync(path, `${JSON.stringify(config, null, "\t")}\n`);
 }
 
-function configureCargo(path, packageName) {
+function configureCargo(path, packageName, description) {
 	const cargo = readFileSync(path, "utf8");
 	const libName = rustIdentifier(`${packageName}_lib`);
 	const configured = [
@@ -28,7 +30,25 @@ function configureCargo(path, packageName) {
 		[/^name = "app_lib"$/m, `name = "${libName}"`],
 		[/^rust-version = "[^"]*"\n/m, ""],
 	].reduce((source, [from, to]) => replaceOnce(source, from, to), cargo);
-	writeFileSync(path, ensureLoggingDependencies(configured));
+	const described = setDescription(configured, description);
+	// `tauri init` seeds description/authors/license/repository placeholders the
+	// user never chose; authors and the empty license/repository carry no user
+	// input, so drop those lines rather than leaving them to clean up by hand.
+	const cleaned = ["authors", "license", "repository"].reduce(
+		(source, field) =>
+			source.replace(new RegExp(`^${field}\\s*=.*(?:\\n|$)`, "m"), ""),
+		described,
+	);
+	writeFileSync(path, ensureLoggingDependencies(cleaned));
+}
+
+function setDescription(cargo, description) {
+	const line = `description = ${JSON.stringify(description)}`;
+	const existing = /^description\s*=.*$/m;
+	if (existing.test(cargo)) {
+		return cargo.replace(existing, () => line);
+	}
+	return cargo.replace(/^name = "[^"]*"$/m, (name) => `${name}\n${line}`);
 }
 
 function ensureLoggingDependencies(cargo) {

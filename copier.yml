@@ -68,14 +68,14 @@ _tasks:
   - command: >-
       unset VIRTUAL_ENV;
       PY=$(uv python list --only-downloads | grep -E '^cpython-[0-9]+\.[0-9]+\.[0-9]+-' | head -1 | sed -E 's/^cpython-([0-9]+\.[0-9]+).*/\1/');
-      uv init --bare --vcs none --python "$PY" && uv python pin "$PY"
+      uv init --bare --vcs none --python "$PY" --description {{ project_description | tojson }} && uv python pin "$PY"
     when: "{{ language == 'python' and repo_size == 'monorepo' }}"
 
   # Single-package repo's root is the package itself; --package gives it a src layout.
   - command: >-
       unset VIRTUAL_ENV;
       PY=$(uv python list --only-downloads | grep -E '^cpython-[0-9]+\.[0-9]+\.[0-9]+-' | head -1 | sed -E 's/^cpython-([0-9]+\.[0-9]+).*/\1/');
-      uv init --package --vcs none --python "$PY"
+      uv init --package --vcs none --python "$PY" --description {{ project_description | tojson }}
     when: "{{ language == 'python' and repo_size == 'single-package' }}"
 
   - command: env -u VIRTUAL_ENV uv add --dev ruff deptry ty pytest
@@ -164,6 +164,7 @@ _tasks:
       - "{{ 'src-tauri' if repo_size == 'single-package' else 'apps/' + app_slug + '/src-tauri' }}"
       - "{{ app_identifier }}"
       - "{{ _folder_name if repo_size == 'single-package' else app_slug }}"
+      - "{{ project_description }}"
     when: "{{ language == 'tauri' }}"
 
   - command: [pnpm, exec, biome, check, --write, --error-on-warnings, .]

@@ -30,7 +30,8 @@ if [[ -e "$dir" ]]; then
 fi
 
 # uv registers the new member in the root workspace itself.
-env -u VIRTUAL_ENV uv init --package --vcs none "$dir"
+# No description was entered for a later member; "" stops uv seeding its placeholder.
+env -u VIRTUAL_ENV uv init --package --vcs none --description "" "$dir"
 
 cat >"$dir/Taskfile.yml" <<EOF
 version: "3"
